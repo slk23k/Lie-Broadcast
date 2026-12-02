@@ -16,6 +16,34 @@
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body { background: var(--bg-dark); color: var(--text-main); height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; user-select: none; }
 
+  /* Splash / Loading Screen */
+  #splash-screen {
+    position: fixed; inset: 0; z-index: 200;
+    background: radial-gradient(circle at 50% 35%, #172542 0%, #070b14 75%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 14px; padding: 20px; text-align: center;
+  }
+  .splash-lang { position: absolute; top: 14px; right: 14px; }
+  .splash-logo {
+    width: 190px; height: 190px; object-fit: cover; border-radius: 22px;
+    border: 2px solid var(--border); box-shadow: 0 18px 45px rgba(0,0,0,0.65);
+  }
+  .splash-title { font-size: 1.9rem; font-weight: 900; color: var(--red); letter-spacing: 2px; }
+  .splash-slogan { font-size: 0.82rem; font-weight: 700; color: var(--amber); text-transform: uppercase; letter-spacing: 1px; margin-top: -8px; }
+  .splash-actions { display: flex; flex-direction: column; gap: 9px; width: 100%; max-width: 270px; margin-top: 4px; }
+  .btn-splash-play {
+    padding: 13px 22px; background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: #fff; border: none; border-radius: 10px; font-weight: 900; font-size: 1.02rem;
+    cursor: pointer; text-transform: uppercase; letter-spacing: 1px;
+    box-shadow: 0 8px 24px rgba(239,68,68,0.45); transition: transform 0.15s;
+  }
+  .btn-splash-play:hover { transform: scale(1.03); }
+  .btn-splash-custom {
+    padding: 9px 14px; background: var(--bg-card); color: var(--text-muted);
+    border: 1px solid var(--border); border-radius: 8px; font-weight: 700; font-size: 0.82rem; cursor: pointer;
+  }
+  .btn-splash-custom:hover { color: #fff; border-color: var(--amber); }
+
   header { background: var(--bg-panel); border-bottom: 1px solid var(--border); padding: 8px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; z-index: 10; }
   .brand-info { display: flex; flex-direction: column; min-width: 140px; max-width: 205px; }
   .brand-name { font-weight: 800; font-size: 0.98rem; color: var(--red); text-transform: uppercase; }
@@ -98,9 +126,6 @@
   .select-group { display: flex; flex-direction: column; gap: 4px; }
   .select-group label { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
   select, .input-field { background: var(--bg-dark); color: var(--text-main); border: 1px solid var(--border); padding: 8px 10px; border-radius: 6px; font-size: 0.84rem; outline: none; width: 100%; }
-  .input-field.input-error { border-color: var(--red); box-shadow: 0 0 0 2px rgba(239,68,68,0.35); }
-  .error-hint { font-size: 0.72rem; color: var(--red); font-weight: 600; display: none; }
-  .error-hint.show { display: block; }
   .btn-publish { padding: 11px; background: var(--amber); color: #000; font-weight: 800; border: none; border-radius: 8px; cursor: pointer; font-size: 0.86rem; text-transform: uppercase; }
   .btn-publish:disabled { background: #334155; color: #64748b; cursor: not-allowed; }
 
@@ -108,8 +133,6 @@
   .modal { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; width: 92%; max-width: 520px; display: flex; flex-direction: column; gap: 10px; max-height: 94vh; overflow-y: auto; }
   .modal > * { flex-shrink: 0; }
   .modal-top-row { display: flex; justify-content: space-between; align-items: center; }
-  .start-logo-container { width: 100%; display: flex; justify-content: center; }
-  .start-logo-img { width: 140px; height: 140px; object-fit: cover; border-radius: 16px; border: 1px solid var(--border); box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
   .modal h1 { font-size: 1.35rem; color: var(--red); text-align: center; letter-spacing: 1px; }
   .modal-slogan { text-align: center; color: var(--amber); font-weight: 700; font-size: 0.78rem; text-transform: uppercase; margin-top: -6px; }
   .modal p { font-size: 0.82rem; color: var(--text-muted); text-align: center; line-height: 1.4; }
@@ -142,7 +165,7 @@
   .debate-btn-title { font-weight: 700; font-size: 0.82rem; }
   .debate-btn.decline { border-color: #7f1d1d; background: rgba(127,29,29,0.2); }
 
-  /* Mobile UI elements (hidden on desktop) */
+  /* Mobile UI elements */
   .mobile-only { display: none !important; }
   #btn-mobile-menu {
     position: absolute; bottom: 12px; right: 12px; z-index: 25;
@@ -160,10 +183,12 @@
 
   .hidden { display: none !important; }
 
-  /* Mobile Landscape & Portrait / Compact screens */
+  /* Mobile Landscape & Compact screens */
   @media (max-width: 950px), (max-height: 540px) {
     .mobile-only { display: inline-flex !important; align-items: center; justify-content: center; }
     .desktop-only { display: none !important; }
+    .splash-logo { width: 120px; height: 120px; }
+    .splash-title { font-size: 1.45rem; }
     header { padding: 4px 10px; gap: 8px; }
     .brand-info { display: none; }
     .stats-bar { gap: 8px; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; }
@@ -186,7 +211,6 @@
       transform: translateX(100%); transition: transform 0.25s ease;
     }
     aside.open { transform: translateX(0); }
-    .start-logo-img { width: 92px; height: 92px; }
     .modal { padding: 12px 16px; gap: 7px; }
     .studio-stage { height: 150px; }
     .studio-body { padding: 10px 14px; gap: 7px; }
@@ -194,6 +218,7 @@
 
   /* Mobile Portrait (vertical layout with large scrollable map) */
   @media (max-width: 768px) and (orientation: portrait) {
+    .splash-logo { width: 180px; height: 180px; }
     .map-container { align-items: flex-start; padding-top: 0; }
     .map-viewport {
       width: 100%; height: calc(100% - 210px);
@@ -220,7 +245,22 @@
 </head>
 <body>
 
-<div class="modal-overlay" id="start-modal">
+<div id="splash-screen">
+  <div class="lang-switch splash-lang">
+    <button class="lang-btn" data-lang="ru" onclick="setLanguage('ru')">RU</button>
+    <button class="lang-btn active" data-lang="en" onclick="setLanguage('en')">EN</button>
+    <button class="lang-btn" data-lang="es" onclick="setLanguage('es')">ES</button>
+  </div>
+  <img src="lie_broadcast_logo.jpeg" alt="Lie Broadcast" class="splash-logo" onerror="this.style.display='none'">
+  <div class="splash-title">LIE BROADCAST</div>
+  <div class="splash-slogan" id="splash-slogan">FAKE IT TILL YOU TAKE IT</div>
+  <div class="splash-actions">
+    <button class="btn-splash-play" id="btn-splash-play" onclick="startGame()">▶ PLAY</button>
+    <button class="btn-splash-custom" id="btn-splash-custom" onclick="openSetupModal()">⚙️ Customize Broadcast</button>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="start-modal">
   <div class="modal">
     <div class="modal-top-row">
       <span style="font-size:0.74rem; color:var(--text-muted); font-weight:700;">FAKE IT TILL YOU TAKE IT</span>
@@ -231,18 +271,13 @@
       </div>
     </div>
 
-    <div class="start-logo-container">
-      <img src="lie_broadcast_logo.jpeg" alt="Lie Broadcast" class="start-logo-img" onerror="this.style.display='none'">
-    </div>
-
     <h1>LIE BROADCAST</h1>
     <div class="modal-slogan" id="start-subtitle">Media Empire Simulator</div>
     <p id="start-desc"></p>
 
     <div class="select-group">
       <label id="lbl-player"></label>
-      <input type="text" id="input-player" class="input-field" value="" placeholder="Enter your name" maxlength="20" required>
-      <span class="error-hint" id="player-error">Enter your name to go live</span>
+      <input type="text" id="input-player" class="input-field" value="" placeholder="Enter your name (optional)" maxlength="20">
     </div>
     <div class="select-group">
       <label id="lbl-media"></label>
@@ -449,18 +484,64 @@
 <script>
 // --- CRAZYGAMES SDK v3 ---
 let cgReady = false;
+let platformMuted = false;
+
+function resumeCurrentAudio() {
+  if (!musicEnabled || platformMuted || document.hidden || !state.running) return;
+  if (state.audioMode === "morning") startMorningShowMusic();
+  else if (state.audioMode === "debate") startDebateMusic();
+  else startJazz();
+}
+
+function applyPlatformMute(isMuted) {
+  platformMuted = Boolean(isMuted);
+  if (platformMuted) stopAllMusic();
+  else resumeCurrentAudio();
+}
+
 async function initCrazySDK() {
   try {
     if (window.CrazyGames && window.CrazyGames.SDK) {
       await window.CrazyGames.SDK.init();
       cgReady = true;
+      cgCall("loadingStart");
+      detectAutoLanguage();
+      if (window.CrazyGames.SDK.game && window.CrazyGames.SDK.game.settings) {
+        applyPlatformMute(window.CrazyGames.SDK.game.settings.muteAudio);
+        if (typeof window.CrazyGames.SDK.game.addSettingsChangeListener === "function") {
+          window.CrazyGames.SDK.game.addSettingsChangeListener((newSettings) => {
+            if (newSettings && typeof newSettings.muteAudio === "boolean") {
+              applyPlatformMute(newSettings.muteAudio);
+            }
+          });
+        }
+      }
+      cgCall("loadingStop");
+      return;
     }
   } catch (e) { console.warn("CrazyGames SDK init skipped:", e); }
+  detectAutoLanguage();
 }
+
 function cgCall(method) {
   if (!cgReady) return;
   try { window.CrazyGames.SDK.game[method](); } catch (e) {}
 }
+
+function detectAutoLanguage() {
+  try {
+    let code = "";
+    if (cgReady && window.CrazyGames.SDK.user && window.CrazyGames.SDK.user.systemInfo) {
+      const info = window.CrazyGames.SDK.user.systemInfo;
+      code = (info.countryCode || "").toLowerCase();
+    }
+    const navLang = (navigator.language || "en").slice(0, 2).toLowerCase();
+    if (navLang === "ru" || code === "ru") setLanguage("ru");
+    else if (navLang === "es" || code === "es") setLanguage("es");
+    else setLanguage("en");
+  } catch (e) { setLanguage("en"); }
+}
+
 function cgShowAd(type = "midgame", onDone = () => {}) {
   if (!cgReady) { onDone(); return; }
   const wasPaused = state.paused;
@@ -472,31 +553,36 @@ function cgShowAd(type = "midgame", onDone = () => {}) {
     window.CrazyGames.SDK.ad.requestAd(type, {
       adFinished: () => {
         state.paused = wasPaused;
-        if (wasMusic && musicEnabled) startJazz();
+        if (wasMusic) resumeCurrentAudio();
         if (!state.paused && state.running) cgCall("gameplayStart");
         onDone();
       },
       adError: () => {
         state.paused = wasPaused;
-        if (wasMusic && musicEnabled) startJazz();
+        if (wasMusic) resumeCurrentAudio();
         if (!state.paused && state.running) cgCall("gameplayStart");
         onDone();
       }
     });
   } catch (e) {
     state.paused = wasPaused;
-    if (wasMusic && musicEnabled) startJazz();
+    if (wasMusic) resumeCurrentAudio();
     onDone();
   }
 }
-initCrazySDK();
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) stopAllMusic();
+  else resumeCurrentAudio();
+});
 
 const I18N = {
   ru: {
+    splashPlay: "▶ ИГРАТЬ", splashCustom: "⚙️ Настроить эфир",
     mobileMenuBtn: "⚡ Управление", settingsTitle: "⚙️ Настройки",
     setLang: "Язык", setMusic: "Музыка", setGenre: "Стиль (Джаз / Фонк)", setPause: "Пауза", setSpeed: "Скорость",
     startSubtitle: "Симулятор Медиаимперии", startDesc: "Докажи всем свою правду. Борись с высоким Образованием, пробивай потолки каналов, уворачивайся от фактчекинга и дебатируй с учёными.",
-    lblPlayer: "Твоё имя:", playerPlaceholder: "Введите имя", playerError: "Введите имя, чтобы начать эфир",
+    lblPlayer: "Твоё имя:", playerPlaceholder: "Введите имя (необязательно)", defaultPlayer: "Ведущий",
     lblMedia: "Название канала:", lblMyth: "Главный миф:", btnStart: "Запустить вещание",
     defaultMedia: "Правда 24",
     presets: [
@@ -594,10 +680,11 @@ const I18N = {
     loseDesc: (d,m) => `На ${d}-й день фактчекеры закрыли «${m}».`
   },
   en: {
+    splashPlay: "▶ PLAY", splashCustom: "⚙️ Customize Broadcast",
     mobileMenuBtn: "⚡ Controls", settingsTitle: "⚙️ Settings",
     setLang: "Language", setMusic: "Music", setGenre: "Genre (Jazz / Phonk)", setPause: "Pause", setSpeed: "Speed",
     startSubtitle: "Media Empire Simulator", startDesc: "Prove your truth. Overcome high Education, break channel reach caps, dodge fact-checkers, and debate scientists live.",
-    lblPlayer: "Your name:", playerPlaceholder: "Enter your name", playerError: "Enter your name to go live",
+    lblPlayer: "Your name:", playerPlaceholder: "Enter your name (optional)", defaultPlayer: "Host",
     lblMedia: "Network name:", lblMyth: "Core myth:", btnStart: "Start Broadcast",
     defaultMedia: "Truth 24",
     presets: [
@@ -695,10 +782,11 @@ const I18N = {
     loseDesc: (d,m) => `On day ${d}, fact-checkers shut down '${m}'.`
   },
   es: {
+    splashPlay: "▶ JUGAR", splashCustom: "⚙️ Personalizar emisión",
     mobileMenuBtn: "⚡ Gestión", settingsTitle: "⚙️ Ajustes",
     setLang: "Idioma", setMusic: "Música", setGenre: "Estilo (Jazz / Phonk)", setPause: "Pausa", setSpeed: "Velocidad",
     startSubtitle: "Simulador de Imperio Mediático", startDesc: "Convence al mundo. Supera la Educación, rompe topes de alcance, esquiva la verificación y debate con científicos.",
-    lblPlayer: "Tu nombre:", playerPlaceholder: "Introduce tu nombre", playerError: "Introduce tu nombre para empezar",
+    lblPlayer: "Tu nombre:", playerPlaceholder: "Introduce tu nombre (opcional)", defaultPlayer: "Presentador",
     lblMedia: "Cadena:", lblMyth: "Mito principal:", btnStart: "Iniciar emisión",
     defaultMedia: "Verdad 24",
     presets: [
@@ -800,7 +888,7 @@ const I18N = {
 const state = {
   lang: "en", customMyth: false, presetIndex: 0, running: false, paused: false, speed: 1,
   day: 1, daysSinceAction: 0, money: 150, hype: 45, virality: 10, oceanThreshold: 45,
-  playerName: "", mediaName: "Truth 24", myth: "The Earth is actually flat",
+  playerName: "Host", mediaName: "Truth 24", myth: "The Earth is actually flat",
   factCheck: 0, defenseFactor: 1.0, incomeMultiplier: 1.0, passiveIncome: 0,
   interviewBonus: 1.0, debateBonus: 0, inflation: 1.0,
   selectedRegionId: "eu", selectedCountryName: "", headlineCooldown: 0,
@@ -860,6 +948,10 @@ const getRegionCap = r => (r.bought || r.upgState.r_tv.level > 0) ? 100
   : r.upgState.r_shorts.level > 0 ? 35
   : r.upgState.r_bots.level > 0 ? 18 : 5;
 
+function openSetupModal() {
+  document.getElementById("splash-screen").classList.add("hidden");
+  document.getElementById("start-modal").classList.remove("hidden");
+}
 function toggleMobileAside(open) {
   document.getElementById("side-panel").classList.toggle("open", open);
 }
@@ -883,11 +975,12 @@ function setLanguage(lang) {
 function applyStatic() {
   const d = t();
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set("btn-splash-play", d.splashPlay); set("btn-splash-custom", d.splashCustom);
   set("btn-mobile-menu", d.mobileMenuBtn); set("settings-title", d.settingsTitle);
   set("set-lbl-lang", d.setLang); set("set-lbl-music", d.setMusic); set("set-lbl-genre", d.setGenre);
   set("set-lbl-pause", d.setPause); set("set-lbl-speed", d.setSpeed);
   set("start-subtitle", d.startSubtitle); set("start-desc", d.startDesc);
-  set("lbl-player", d.lblPlayer); set("player-error", d.playerError);
+  set("lbl-player", d.lblPlayer);
   document.getElementById("input-player").placeholder = d.playerPlaceholder;
   set("lbl-media", d.lblMedia); set("lbl-myth", d.lblMyth);
   set("btn-start-game", d.btnStart); set("btn-replay", d.replay);
@@ -917,18 +1010,7 @@ function applyStatic() {
 
 function startGame() {
   const d = t();
-  const pInput = document.getElementById("input-player");
-  const pErr = document.getElementById("player-error");
-  const pName = pInput.value.trim();
-
-  if (!pName) {
-    pInput.classList.add("input-error");
-    pErr.classList.add("show");
-    pInput.focus();
-    return;
-  }
-
-  state.playerName = pName;
+  state.playerName = document.getElementById("input-player").value.trim() || d.defaultPlayer;
   state.mediaName = document.getElementById("input-media").value.trim() || d.defaultMedia;
   const mText = document.getElementById("input-myth").value.trim();
   if (mText) { state.myth = mText; state.customMyth = !d.presets.some(p => p.myth === mText); }
@@ -937,9 +1019,10 @@ function startGame() {
   document.getElementById("ui-myth-text").textContent = `«${state.myth}»`;
   document.getElementById("studio-screen-myth").textContent = `«${state.myth}»`;
   document.getElementById("ui-ticker").textContent = d.tickerStart;
+  document.getElementById("splash-screen").classList.add("hidden");
   document.getElementById("start-modal").classList.add("hidden");
 
-  try { ensureAudio(); if (musicEnabled) startJazz(); } catch (e) {}
+  try { ensureAudio(); if (musicEnabled && !platformMuted) startJazz(); } catch (e) {}
 
   initWorldMap();
   const vp = document.getElementById("map-viewport");
@@ -1227,7 +1310,7 @@ function openScientistDebate() {
 
 function resolveDebate(type, chance, cost=0) {
   animateSpeaker("player"); playSimlish("player");
-  document.getElementById("debate-modal").classList.add("hidden"); state.paused = false; if (musicEnabled) startJazz();
+  document.getElementById("debate-modal").classList.add("hidden"); state.paused = false; if (musicEnabled && !platformMuted) startJazz();
   if (type === "decline") {
     state.hype = Math.max(5, state.hype - 18); state.factCheck = Math.min(100, state.factCheck + 5 * state.defenseFactor);
     regions.forEach(r => { if (r.bel > 0 && !r.bought) r.bel = Math.max(0, r.bel - 2); });
@@ -1280,7 +1363,7 @@ function openMorningInterview() {
 
 function nextQ() {
   if (ses.step >= 3) {
-    document.getElementById("debate-modal").classList.add("hidden"); state.paused = false; registerAction(); if (musicEnabled) startJazz();
+    document.getElementById("debate-modal").classList.add("hidden"); state.paused = false; registerAction(); if (musicEnabled && !platformMuted) startJazz();
     state.hype = Math.max(5, Math.min(100, state.hype + ses.hd)); state.money += ses.md;
     state.factCheck = Math.min(100, state.factCheck + ses.fd * state.defenseFactor);
     regions.forEach(r => { if (r.bel > 0 && !r.bought) r.bel = Math.max(0, Math.min(100, r.bel + ses.bd)); });
@@ -1496,9 +1579,9 @@ function playCowbell(freq, time) {
 }
 
 function startPhonk() {
-  state.audioMode = "phonk"; if (!musicEnabled) return; ensureAudio(); stopAllMusic();
+  state.audioMode = "phonk"; if (!musicEnabled || platformMuted || document.hidden) return; ensureAudio(); stopAllMusic();
   const playStep = () => {
-    if (!musicEnabled || !audioCtx) return;
+    if (!musicEnabled || platformMuted || document.hidden || !audioCtx) return;
     const now = audioCtx.currentTime, step = musicStep % 16;
     if (phonkBass[step]) play808Kick(phonkBass[step], now);
     if (phonkCowbell[step]) playCowbell(phonkCowbell[step], now);
@@ -1511,9 +1594,9 @@ function startPhonk() {
 }
 
 function startTrack(mode, chords, ms, bassType) {
-  state.audioMode = mode; if (!musicEnabled) return; ensureAudio(); stopAllMusic();
+  state.audioMode = mode; if (!musicEnabled || platformMuted || document.hidden) return; ensureAudio(); stopAllMusic();
   const playBeat = () => {
-    if (!musicEnabled || !audioCtx) return;
+    if (!musicEnabled || platformMuted || document.hidden || !audioCtx) return;
     const now = audioCtx.currentTime, c = chords[Math.floor(musicStep/4) % chords.length], bt = musicStep % 4;
     playTone(c.b[bt], bassType, now, ms/1200, 0.075, 650);
     if (bt === 0 || (mode==="morning" && bt===2)) c.k.forEach((f,i) => playTone(f, mode==="morning"?"sine":"triangle", now + i*0.025, ms/500, 0.022, 1400));
@@ -1533,11 +1616,11 @@ const startDebateMusic = () => startTrack("debate", dCh, 500, "sawtooth");
 function toggleGenre() {
   state.musicGenre = state.musicGenre === "jazz" ? "phonk" : "jazz";
   syncControlButtons();
-  if (musicEnabled && (state.audioMode === "jazz" || state.audioMode === "phonk")) startJazz();
+  if (musicEnabled && !platformMuted && (state.audioMode === "jazz" || state.audioMode === "phonk")) startJazz();
 }
 
 function playSimlish(who="host") {
-  if (!musicEnabled) return; ensureAudio();
+  if (!musicEnabled || platformMuted || document.hidden) return; ensureAudio();
   const now = audioCtx.currentTime, bp = who==="host"?210:155, vw = [450,700,1100,1500,1900];
   for (let i=0; i<5; i++) {
     const s = now + i*0.11, o = audioCtx.createOscillator(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
@@ -1551,21 +1634,13 @@ function playSimlish(who="host") {
 function toggleMusic() {
   musicEnabled = !musicEnabled;
   syncControlButtons();
-  if (musicEnabled) {
-    if (state.audioMode==="morning") startMorningShowMusic();
-    else if (state.audioMode==="debate") startDebateMusic();
-    else startJazz();
-  } else stopAllMusic();
+  if (musicEnabled && !platformMuted) resumeCurrentAudio();
+  else stopAllMusic();
 }
 
 document.getElementById("input-myth").addEventListener("input", () => { state.customMyth = true; });
-document.getElementById("input-player").addEventListener("input", e => {
-  if (e.target.value.trim()) {
-    e.target.classList.remove("input-error");
-    document.getElementById("player-error").classList.remove("show");
-  }
-});
 applyStatic();
+initCrazySDK();
 </script>
 </body>
 </html>
