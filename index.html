@@ -113,14 +113,33 @@
   .section-title { font-size: 0.7rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; }
   .upgrade-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 5px; }
   .upgrade-card.bought { border-color: var(--green); background: rgba(16,185,129,0.07); }
+  .upgrade-card.ad-card { border-color: var(--amber); background: rgba(245,158,11,0.08); }
   .upgrade-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
   .upgrade-title { font-weight: 700; font-size: 0.84rem; }
   .upgrade-lvl { font-size: 0.68rem; background: #0f172a; color: var(--amber); padding: 2px 6px; border-radius: 4px; font-weight: 700; }
   .upgrade-cost { font-weight: 700; font-size: 0.83rem; color: var(--green); }
   .upgrade-desc { font-size: 0.74rem; color: var(--text-muted); line-height: 1.35; }
   .upgrade-btn { margin-top: 3px; padding: 6px; border-radius: 6px; border: none; font-weight: 700; font-size: 0.78rem; cursor: pointer; background: var(--blue); color: #fff; }
+  .upgrade-btn.btn-reward { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #090d16; font-weight: 800; }
   .upgrade-btn:disabled { background: #334155; color: #64748b; cursor: not-allowed; }
   .upgrade-card.bought .upgrade-btn { background: var(--green); color: #064e3b; }
+
+  /* CrazyGames Responsive Banner Container */
+  #cg-banner-wrap {
+    border-top: 1px solid var(--border);
+    background: #090d16;
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #cg-banner-container {
+    width: 320px;
+    height: 50px;
+    max-width: 100%;
+    overflow: hidden;
+  }
 
   .headline-box { background: #0f172a; border: 1px dashed var(--amber); border-radius: 8px; padding: 12px; text-align: center; font-weight: 700; font-size: 0.9rem; color: #fef3c7; line-height: 1.4; }
   .select-group { display: flex; flex-direction: column; gap: 4px; }
@@ -140,6 +159,24 @@
   .preset-chip { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 10px; border-radius: 20px; font-size: 0.74rem; cursor: pointer; }
   .preset-chip:hover { border-color: var(--red); color: #fff; }
   .btn-start { padding: 11px; background: var(--red); color: #fff; border: none; border-radius: 8px; font-weight: 800; font-size: 0.92rem; cursor: pointer; text-transform: uppercase; }
+
+  /* Commercial Break Modal */
+  .ad-modal-box { max-width: 440px; border: 2px solid var(--amber); }
+  .ad-banner-head {
+    background: linear-gradient(135deg, #b45309, #f59e0b);
+    color: #090d16; padding: 8px 12px; border-radius: 8px;
+    font-weight: 900; font-size: 0.86rem; text-align: center; letter-spacing: 1px; text-transform: uppercase;
+  }
+  .ad-choice-btn {
+    background: var(--bg-card); border: 1px solid var(--border); color: var(--text-main);
+    padding: 11px 14px; border-radius: 9px; cursor: pointer; text-align: left;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .ad-choice-btn:hover { border-color: var(--amber); background: #232f47; }
+  .ad-choice-title { font-weight: 800; font-size: 0.86rem; }
+  .ad-choice-sub { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+  .ad-badge-video { background: var(--amber); color: #090d16; font-size: 0.68rem; font-weight: 900; padding: 3px 7px; border-radius: 4px; white-space: nowrap; }
 
   .studio-modal { max-width: 680px; padding: 0; overflow: hidden; border: 2px solid var(--amber); }
   .studio-modal.mode-debate { border-color: var(--red); }
@@ -289,6 +326,31 @@
     </div>
     <div class="presets" id="presets-container"></div>
     <button class="btn-start" id="btn-start-game" onclick="startGame()"></button>
+  </div>
+</div>
+
+<!-- Commercial Break (Rewarded Ad) Modal -->
+<div class="modal-overlay hidden" id="ad-break-modal">
+  <div class="modal ad-modal-box">
+    <div class="ad-banner-head" id="ad-modal-badge">📺 COMMERCIAL BREAK</div>
+    <p id="ad-modal-desc"></p>
+    <button class="ad-choice-btn" onclick="watchCommercialReward('money')">
+      <div>
+        <div class="ad-choice-title" id="ad-opt-money-title">💰 +$350 Sponsor Deal</div>
+        <div class="ad-choice-sub" id="ad-opt-money-sub">Instant cash injection for your network</div>
+      </div>
+      <span class="ad-badge-video">▶ AD</span>
+    </button>
+    <button class="ad-choice-btn" onclick="watchCommercialReward('factcheck')">
+      <div>
+        <div class="ad-choice-title" id="ad-opt-fc-title">🛡 -20% Fact-Check</div>
+        <div class="ad-choice-sub" id="ad-opt-fc-sub">Distract investigators with prime-time ads</div>
+      </div>
+      <span class="ad-badge-video">▶ AD</span>
+    </button>
+    <button class="debate-btn decline" style="text-align:center;" onclick="closeCommercialBreak()">
+      <span class="debate-btn-title" id="ad-opt-skip">Skip commercial</span>
+    </button>
   </div>
 </div>
 
@@ -476,7 +538,18 @@
     </div>
     <div class="tab-content" id="tab-money">
       <div class="section-title" id="sec-money"></div>
+      <div class="upgrade-card ad-card">
+        <div class="upgrade-top">
+          <span class="upgrade-title" id="biz-ad-title">📺 Commercial Break</span>
+          <span class="upgrade-cost" style="color:var(--amber);">FREE / AD</span>
+        </div>
+        <div class="upgrade-desc" id="biz-ad-desc">Run a sponsor spot in your broadcast: choose +$350 or -20% Fact-Check.</div>
+        <button class="upgrade-btn btn-reward" id="btn-biz-ad" onclick="openCommercialBreak()">▶ Watch Ad</button>
+      </div>
       <div id="list-money"></div>
+    </div>
+    <div id="cg-banner-wrap" class="hidden">
+      <div id="cg-banner-container"></div>
     </div>
   </aside>
 </main>
@@ -528,6 +601,22 @@ function cgCall(method) {
   try { window.CrazyGames.SDK.game[method](); } catch (e) {}
 }
 
+function cgRequestBanner() {
+  if (!cgReady || !window.CrazyGames.SDK.banner) return;
+  const wrap = document.getElementById("cg-banner-wrap");
+  if (wrap) wrap.classList.remove("hidden");
+  try {
+    window.CrazyGames.SDK.banner.requestResponsiveBanner("cg-banner-container");
+  } catch (e) { console.warn("Banner skipped:", e); }
+}
+
+function cgClearBanners() {
+  if (!cgReady || !window.CrazyGames.SDK.banner) return;
+  try { window.CrazyGames.SDK.banner.clearAllBanners(); } catch (e) {}
+  const wrap = document.getElementById("cg-banner-wrap");
+  if (wrap) wrap.classList.add("hidden");
+}
+
 function detectAutoLanguage() {
   try {
     let code = "";
@@ -542,8 +631,8 @@ function detectAutoLanguage() {
   } catch (e) { setLanguage("en"); }
 }
 
-function cgShowAd(type = "midgame", onDone = () => {}) {
-  if (!cgReady) { onDone(); return; }
+function cgShowAd(type = "midgame", onFinished = () => {}, onError = () => {}) {
+  if (!cgReady) { onFinished(); return; }
   const wasPaused = state.paused;
   const wasMusic = musicEnabled;
   state.paused = true;
@@ -555,19 +644,21 @@ function cgShowAd(type = "midgame", onDone = () => {}) {
         state.paused = wasPaused;
         if (wasMusic) resumeCurrentAudio();
         if (!state.paused && state.running) cgCall("gameplayStart");
-        onDone();
+        onFinished();
       },
       adError: () => {
         state.paused = wasPaused;
         if (wasMusic) resumeCurrentAudio();
         if (!state.paused && state.running) cgCall("gameplayStart");
-        onDone();
+        if (type === "midgame") onFinished();
+        else onError();
       }
     });
   } catch (e) {
     state.paused = wasPaused;
     if (wasMusic) resumeCurrentAudio();
-    onDone();
+    if (type === "midgame") onFinished();
+    else onError();
   }
 }
 
@@ -585,6 +676,15 @@ const I18N = {
     lblPlayer: "Твоё имя:", playerPlaceholder: "Введите имя (необязательно)", defaultPlayer: "Ведущий",
     lblMedia: "Название канала:", lblMyth: "Главный миф:", btnStart: "Запустить вещание",
     defaultMedia: "Правда 24",
+    adBadge: "📺 РЕКЛАМНАЯ ПАУЗА В ЭФИРЕ",
+    adDesc: "Спонсоры просят слот в прайм-тайм! Выбери награду за показ рекламного ролика:",
+    adMoneyTitle: "💰 +$350 от спонсора", adMoneySub: "Мгновенное пополнение бюджета канала",
+    adFcTitle: "🛡 -20% фактчекинга", adFcSub: "Отвлечь проверяющих громкой рекламой",
+    adSkip: "Пропустить рекламу",
+    bizAdTitle: "📺 Рекламная пауза", bizAdDesc: "Вставь спонсорский ролик в эфир: получи +$350 или сбей -20% фактчекинга.",
+    bizAdBtn: "▶ Запустить рекламу", bizAdCd: d => `Доступно через ${d} дн.`,
+    adTickerMoney: "📺 РЕКЛАМНАЯ ПАУЗА: Спонсоры перевели +$350!",
+    adTickerFc: "📺 РЕКЛАМНАЯ ПАУЗА: Фактчекинг сбит на -20%!",
     presets: [
       { label: "🌍 Земля плоская", myth: "Земля на самом деле плоская" },
       { label: "💪 В чём сила?", myth: "В чём сила?" },
@@ -687,6 +787,15 @@ const I18N = {
     lblPlayer: "Your name:", playerPlaceholder: "Enter your name (optional)", defaultPlayer: "Host",
     lblMedia: "Network name:", lblMyth: "Core myth:", btnStart: "Start Broadcast",
     defaultMedia: "Truth 24",
+    adBadge: "📺 COMMERCIAL BREAK",
+    adDesc: "Sponsors want a prime-time slot! Pick your reward for airing a short commercial:",
+    adMoneyTitle: "💰 +$350 Sponsor Deal", adMoneySub: "Instant cash injection for your network",
+    adFcTitle: "🛡 -20% Fact-Check", adFcSub: "Distract investigators with prime-time ads",
+    adSkip: "Skip commercial",
+    bizAdTitle: "📺 Commercial Break", bizAdDesc: "Air a sponsor spot in your broadcast: get +$350 or -20% Fact-Check.",
+    bizAdBtn: "▶ Watch Ad", bizAdCd: d => `Available in ${d}d`,
+    adTickerMoney: "📺 COMMERCIAL BREAK: Sponsors wired +$350!",
+    adTickerFc: "📺 COMMERCIAL BREAK: Fact-checking dropped by -20%!",
     presets: [
       { label: "🌍 Flat Earth", myth: "The Earth is actually flat" },
       { label: "💪 What is true power?", myth: "What is true power?" },
@@ -789,6 +898,15 @@ const I18N = {
     lblPlayer: "Tu nombre:", playerPlaceholder: "Introduce tu nombre (opcional)", defaultPlayer: "Presentador",
     lblMedia: "Cadena:", lblMyth: "Mito principal:", btnStart: "Iniciar emisión",
     defaultMedia: "Verdad 24",
+    adBadge: "📺 PAUSA PUBLICITARIA",
+    adDesc: "¡Los patrocinadores quieren un espacio! Elige tu recompensa por emitir un anuncio:",
+    adMoneyTitle: "💰 +$350 de patrocinio", adMoneySub: "Inyección inmediata para tu cadena",
+    adFcTitle: "🛡 -20% verificación", adFcSub: "Distrae a los verificadores con anuncios",
+    adSkip: "Saltar anuncio",
+    bizAdTitle: "📺 Pausa publicitaria", bizAdDesc: "Emite un anuncio en directo: elige +$350 o -20% verificación.",
+    bizAdBtn: "▶ Ver anuncio", bizAdCd: d => `Disponible en ${d}d`,
+    adTickerMoney: "📺 PAUSA PUBLICITARIA: ¡Los patrocinadores pagaron +$350!",
+    adTickerFc: "📺 PAUSA PUBLICITARIA: ¡Verificación reducida en -20%!",
     presets: [
       { label: "🌍 Tierra plana", myth: "La Tierra en realidad es plana" },
       { label: "💪 ¿Dónde está la fuerza?", myth: "¿Dónde está la fuerza?" },
@@ -893,6 +1011,7 @@ const state = {
   interviewBonus: 1.0, debateBonus: 0, inflation: 1.0,
   selectedRegionId: "eu", selectedCountryName: "", headlineCooldown: 0,
   lastHlTrigger: "", lastHlProof: "", nextEventDay: 36, lastEventType: "debate",
+  adBreakCooldown: 0, nextAdOfferDay: 28,
   audioMode: "jazz", musicGenre: "jazz",
   boughtGlobal: new Set(), prevStats: { money: 150, hype: 45, virality: 10, bel: 0, fc: 0 }
 };
@@ -959,6 +1078,44 @@ function toggleSettingsModal(open) {
   document.getElementById("settings-modal").classList.toggle("hidden", !open);
 }
 
+// --- COMMERCIAL BREAK (REWARDED AD) ---
+function openCommercialBreak() {
+  if (!state.running || state.adBreakCooldown > 0) return;
+  state.paused = true;
+  cgCall("gameplayStop");
+  document.getElementById("ad-break-modal").classList.remove("hidden");
+}
+
+function closeCommercialBreak() {
+  document.getElementById("ad-break-modal").classList.add("hidden");
+  state.paused = false;
+  if (state.running) cgCall("gameplayStart");
+  updateUI();
+}
+
+function watchCommercialReward(rewardType) {
+  document.getElementById("ad-break-modal").classList.add("hidden");
+  cgShowAd("rewarded", () => {
+    registerAction();
+    state.adBreakCooldown = 20;
+    state.nextAdOfferDay = state.day + 45 + Math.floor(Math.random() * 15);
+    if (rewardType === "money") {
+      state.money += 350;
+      setTicker(t().adTickerMoney);
+    } else {
+      state.factCheck = Math.max(0, state.factCheck - 20);
+      setTicker(t().adTickerFc);
+    }
+    state.paused = false;
+    if (state.running) cgCall("gameplayStart");
+    updateUI();
+  }, () => {
+    state.paused = false;
+    if (state.running) cgCall("gameplayStart");
+    updateUI();
+  });
+}
+
 function setLanguage(lang) {
   const prev = t();
   state.lang = lang;
@@ -984,6 +1141,10 @@ function applyStatic() {
   document.getElementById("input-player").placeholder = d.playerPlaceholder;
   set("lbl-media", d.lblMedia); set("lbl-myth", d.lblMyth);
   set("btn-start-game", d.btnStart); set("btn-replay", d.replay);
+  set("ad-modal-badge", d.adBadge); set("ad-modal-desc", d.adDesc);
+  set("ad-opt-money-title", d.adMoneyTitle); set("ad-opt-money-sub", d.adMoneySub);
+  set("ad-opt-fc-title", d.adFcTitle); set("ad-opt-fc-sub", d.adFcSub); set("ad-opt-skip", d.adSkip);
+  set("biz-ad-title", d.bizAdTitle); set("biz-ad-desc", d.bizAdDesc);
   set("lbl-money", d.lblMoney); set("lbl-hype", d.lblHype); set("lbl-viral", d.lblViral);
   set("lbl-believers", d.lblBelievers); set("lbl-monopoly", d.lblMonopoly); set("lbl-fc", d.lblFc);
   set("ticker-badge", d.tickerBadge); set("leg-land", d.legLand); set("leg-ocean", d.legOcean);
@@ -1034,6 +1195,7 @@ function startGame() {
   updateHeadlinePreview();
   state.running = true;
   cgCall("gameplayStart");
+  cgRequestBanner();
   gameLoop();
 }
 
@@ -1401,7 +1563,9 @@ function getGlobalBel() { let p=0,b=0; regions.forEach(r=>{p+=r.pop; b+=r.pop*(r
 
 function tick() {
   state.prevStats = { money:state.money, hype:state.hype, virality:state.virality, bel:getGlobalBel(), fc:state.factCheck };
-  state.day++; state.daysSinceAction++; if (state.headlineCooldown > 0) state.headlineCooldown--;
+  state.day++; state.daysSinceAction++;
+  if (state.headlineCooldown > 0) state.headlineCooldown--;
+  if (state.adBreakCooldown > 0) state.adBreakCooldown--;
   regions.forEach(r => { if (r.sideFakeCd > 0) r.sideFakeCd--; Object.values(r.upgState).forEach(s => { if (s.cd > 0) s.cd--; }); });
   state.hype = Math.max(8, state.hype - (state.daysSinceAction > 10 ? 0.55 : 0.24));
   if (state.daysSinceAction > 16 && state.virality > 5) state.virality = Math.max(5, +(state.virality - 0.25).toFixed(2));
@@ -1432,7 +1596,15 @@ function tick() {
   document.getElementById("ui-income").textContent = `+$${Math.floor(inc)}${t().perDay}`;
   const gb = getGlobalBel();
   if (gb > 2.5) state.factCheck = Math.min(100, state.factCheck + (0.075 + gb/160 + (state.hype/180)*0.12) * state.defenseFactor);
-  if (state.day >= state.nextEventDay && gb > 0.8) { state.nextEventDay = state.day + 38 + Math.floor(Math.random()*18); triggerStudioEvent(); }
+
+  if (state.day >= state.nextEventDay && gb > 0.8) {
+    state.nextEventDay = state.day + 38 + Math.floor(Math.random()*18);
+    triggerStudioEvent();
+  } else if (state.day >= state.nextAdOfferDay && state.adBreakCooldown === 0 && (state.money < 200 || state.factCheck >= 35)) {
+    state.nextAdOfferDay = state.day + 45 + Math.floor(Math.random()*15);
+    openCommercialBreak();
+  }
+
   if (Math.random() < 0.05) spawnBubble();
 
   const bought = regions.filter(r => r.bought).length;
@@ -1490,6 +1662,11 @@ function updateUI() {
   updateMapVisuals();
   const hb = document.getElementById("btn-publish-hl"), hc = document.getElementById("hl-cooldown-text");
   hb.disabled = state.headlineCooldown > 0; hc.textContent = state.headlineCooldown > 0 ? d.hlCd(state.headlineCooldown) : d.hlReady;
+  const bizAdBtn = document.getElementById("btn-biz-ad");
+  if (bizAdBtn) {
+    bizAdBtn.disabled = state.adBreakCooldown > 0;
+    bizAdBtn.textContent = state.adBreakCooldown > 0 ? d.bizAdCd(state.adBreakCooldown) : d.bizAdBtn;
+  }
   renderRegionalUpgrades(); renderGlobalUpgrades(); updateRegionCard();
 }
 
@@ -1521,6 +1698,7 @@ function endGame(win, desc) {
   state.running = false;
   stopAllMusic();
   cgCall("gameplayStop");
+  cgClearBanners();
   if (win) cgCall("happytime");
   document.getElementById("end-title").textContent = win?t().winTitle:t().loseTitle;
   document.getElementById("end-desc").textContent = desc;
