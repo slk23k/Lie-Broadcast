@@ -6,7 +6,6 @@
 <title>Lie Broadcast — Fake It Till You Take It</title>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
-<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
 <style>
   :root {
     --bg-dark: #070b14; --bg-panel: #101726; --bg-card: #182236; --border: #273552;
@@ -15,6 +14,46 @@
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body { background: var(--bg-dark); color: var(--text-main); height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; user-select: none; }
+
+  /* Juice animations */
+  .juice-float {
+    position: fixed;
+    pointer-events: none;
+    font-weight: 900;
+    font-size: 15px;
+    color: #f59e0b;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+    transform: translate(-50%, 0);
+    animation: floatUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    z-index: 9999;
+    white-space: nowrap;
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
+    30% { opacity: 1; transform: translate(-50%, -14px) scale(1.12); }
+    100% { opacity: 0; transform: translate(-50%, -42px) scale(1); }
+  }
+  .shake-effect { animation: screenShake 0.28s ease-in-out; }
+  @keyframes screenShake {
+    0%, 100% { transform: translate(0, 0); }
+    25% { transform: translate(-3px, 2px); }
+    50% { transform: translate(3px, -2px); }
+    75% { transform: translate(-2px, -1px); }
+  }
+  .pulse-cta { animation: pulseRing 1.4s infinite; }
+  @keyframes pulseRing {
+    0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.75); }
+    70% { box-shadow: 0 0 0 11px rgba(59, 130, 246, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+  }
+  .first-step-hint {
+    position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.94); border: 1.5px solid var(--amber);
+    color: #fef3c7; padding: 7px 14px; border-radius: 20px;
+    font-size: 0.78rem; font-weight: 800; z-index: 15;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.6); pointer-events: none;
+    animation: float 1.8s ease-in-out infinite;
+  }
 
   /* Splash / Loading Screen */
   #splash-screen {
@@ -88,7 +127,8 @@
   .region-label { fill: #f8fafc; font-size: 11px; font-weight: 800; pointer-events: none; text-anchor: middle; paint-order: stroke; stroke: #070b14; stroke-width: 3px; stroke-linejoin: round; }
   .region-pct { fill: #fde68a; font-size: 10px; font-weight: 700; pointer-events: none; text-anchor: middle; paint-order: stroke; stroke: #070b14; stroke-width: 2.8px; stroke-linejoin: round; }
 
-  .viral-bubble { position: absolute; background: linear-gradient(135deg, #f59e0b, #ef4444); color: #fff; border: 2px solid #fff; border-radius: 50%; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.78rem; cursor: pointer; box-shadow: 0 0 18px rgba(239,68,68,0.7); animation: float 2s ease-in-out infinite; z-index: 20; }
+  .viral-bubble { position: absolute; background: linear-gradient(135deg, #f59e0b, #ef4444); color: #fff; border: 2px solid #fff; border-radius: 50%; width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.78rem; cursor: pointer; box-shadow: 0 0 18px rgba(239,68,68,0.75); animation: float 2s ease-in-out infinite; z-index: 20; transition: transform 0.12s; }
+  .viral-bubble:hover { transform: scale(1.12); }
   @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
 
   .map-legend { position: absolute; top: 12px; left: 12px; background: rgba(16,23,38,0.88); border: 1px solid var(--border); padding: 7px 10px; border-radius: 8px; font-size: 0.7rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 3px; z-index: 5; }
@@ -98,7 +138,8 @@
   .region-stat { display: flex; justify-content: space-between; font-size: 0.71rem; color: var(--text-muted); margin-bottom: 3px; }
   .region-stat span:last-child { color: var(--text-main); font-weight: 600; }
   .rc-actions { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
-  .btn-action { width: 100%; padding: 6px; border: none; border-radius: 5px; font-weight: 700; cursor: pointer; font-size: 0.71rem; color: #fff; }
+  .btn-action { width: 100%; padding: 6px; border: none; border-radius: 5px; font-weight: 700; cursor: pointer; font-size: 0.71rem; color: #fff; transition: transform 0.1s; }
+  .btn-action:active:not(:disabled) { transform: scale(0.97); }
   .btn-ad { background: var(--blue); } .btn-buyout { background: var(--purple); }
   .btn-action:disabled { background: #334155; color: #64748b; cursor: not-allowed; }
   .monopoly-badge { background: var(--purple); color: #fff; font-size: 0.58rem; padding: 2px 5px; border-radius: 4px; text-transform: uppercase; }
@@ -113,33 +154,15 @@
   .section-title { font-size: 0.7rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; }
   .upgrade-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 5px; }
   .upgrade-card.bought { border-color: var(--green); background: rgba(16,185,129,0.07); }
-  .upgrade-card.ad-card { border-color: var(--amber); background: rgba(245,158,11,0.08); }
   .upgrade-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
   .upgrade-title { font-weight: 700; font-size: 0.84rem; }
   .upgrade-lvl { font-size: 0.68rem; background: #0f172a; color: var(--amber); padding: 2px 6px; border-radius: 4px; font-weight: 700; }
   .upgrade-cost { font-weight: 700; font-size: 0.83rem; color: var(--green); }
   .upgrade-desc { font-size: 0.74rem; color: var(--text-muted); line-height: 1.35; }
-  .upgrade-btn { margin-top: 3px; padding: 6px; border-radius: 6px; border: none; font-weight: 700; font-size: 0.78rem; cursor: pointer; background: var(--blue); color: #fff; }
-  .upgrade-btn.btn-reward { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #090d16; font-weight: 800; }
+  .upgrade-btn { margin-top: 3px; padding: 6px; border-radius: 6px; border: none; font-weight: 700; font-size: 0.78rem; cursor: pointer; background: var(--blue); color: #fff; transition: transform 0.1s; }
+  .upgrade-btn:active:not(:disabled) { transform: scale(0.97); }
   .upgrade-btn:disabled { background: #334155; color: #64748b; cursor: not-allowed; }
   .upgrade-card.bought .upgrade-btn { background: var(--green); color: #064e3b; }
-
-  /* CrazyGames Responsive Banner Container */
-  #cg-banner-wrap {
-    border-top: 1px solid var(--border);
-    background: #090d16;
-    padding: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-  #cg-banner-container {
-    width: 320px;
-    height: 50px;
-    max-width: 100%;
-    overflow: hidden;
-  }
 
   .headline-box { background: #0f172a; border: 1px dashed var(--amber); border-radius: 8px; padding: 12px; text-align: center; font-weight: 700; font-size: 0.9rem; color: #fef3c7; line-height: 1.4; }
   .select-group { display: flex; flex-direction: column; gap: 4px; }
@@ -159,24 +182,6 @@
   .preset-chip { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 10px; border-radius: 20px; font-size: 0.74rem; cursor: pointer; }
   .preset-chip:hover { border-color: var(--red); color: #fff; }
   .btn-start { padding: 11px; background: var(--red); color: #fff; border: none; border-radius: 8px; font-weight: 800; font-size: 0.92rem; cursor: pointer; text-transform: uppercase; }
-
-  /* Commercial Break Modal */
-  .ad-modal-box { max-width: 440px; border: 2px solid var(--amber); }
-  .ad-banner-head {
-    background: linear-gradient(135deg, #b45309, #f59e0b);
-    color: #090d16; padding: 8px 12px; border-radius: 8px;
-    font-weight: 900; font-size: 0.86rem; text-align: center; letter-spacing: 1px; text-transform: uppercase;
-  }
-  .ad-choice-btn {
-    background: var(--bg-card); border: 1px solid var(--border); color: var(--text-main);
-    padding: 11px 14px; border-radius: 9px; cursor: pointer; text-align: left;
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    transition: border-color 0.15s, background 0.15s;
-  }
-  .ad-choice-btn:hover { border-color: var(--amber); background: #232f47; }
-  .ad-choice-title { font-weight: 800; font-size: 0.86rem; }
-  .ad-choice-sub { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
-  .ad-badge-video { background: var(--amber); color: #090d16; font-size: 0.68rem; font-weight: 900; padding: 3px 7px; border-radius: 4px; white-space: nowrap; }
 
   .studio-modal { max-width: 680px; padding: 0; overflow: hidden; border: 2px solid var(--amber); }
   .studio-modal.mode-debate { border-color: var(--red); }
@@ -220,7 +225,6 @@
 
   .hidden { display: none !important; }
 
-  /* Mobile Landscape & Compact screens */
   @media (max-width: 950px), (max-height: 540px) {
     .mobile-only { display: inline-flex !important; align-items: center; justify-content: center; }
     .desktop-only { display: none !important; }
@@ -253,7 +257,6 @@
     .studio-body { padding: 10px 14px; gap: 7px; }
   }
 
-  /* Mobile Portrait (vertical layout with large scrollable map) */
   @media (max-width: 768px) and (orientation: portrait) {
     .splash-logo { width: 180px; height: 180px; }
     .map-container { align-items: flex-start; padding-top: 0; }
@@ -329,31 +332,6 @@
   </div>
 </div>
 
-<!-- Commercial Break (Rewarded Ad) Modal -->
-<div class="modal-overlay hidden" id="ad-break-modal">
-  <div class="modal ad-modal-box">
-    <div class="ad-banner-head" id="ad-modal-badge">📺 COMMERCIAL BREAK</div>
-    <p id="ad-modal-desc"></p>
-    <button class="ad-choice-btn" onclick="watchCommercialReward('money')">
-      <div>
-        <div class="ad-choice-title" id="ad-opt-money-title">💰 +$350 Sponsor Deal</div>
-        <div class="ad-choice-sub" id="ad-opt-money-sub">Instant cash injection for your network</div>
-      </div>
-      <span class="ad-badge-video">▶ AD</span>
-    </button>
-    <button class="ad-choice-btn" onclick="watchCommercialReward('factcheck')">
-      <div>
-        <div class="ad-choice-title" id="ad-opt-fc-title">🛡 -20% Fact-Check</div>
-        <div class="ad-choice-sub" id="ad-opt-fc-sub">Distract investigators with prime-time ads</div>
-      </div>
-      <span class="ad-badge-video">▶ AD</span>
-    </button>
-    <button class="debate-btn decline" style="text-align:center;" onclick="closeCommercialBreak()">
-      <span class="debate-btn-title" id="ad-opt-skip">Skip commercial</span>
-    </button>
-  </div>
-</div>
-
 <div class="modal-overlay hidden" id="settings-modal">
   <div class="modal" style="max-width:360px;">
     <div class="modal-top-row">
@@ -370,7 +348,7 @@
         </div>
       </div>
       <div class="settings-row">
-        <span id="set-lbl-music">Music</span>
+        <span id="set-lbl-music">Music & SFX</span>
         <button class="btn-icon active" id="m-btn-music" onclick="toggleMusic()">🎵</button>
       </div>
       <div class="settings-row">
@@ -443,7 +421,7 @@
   <div class="modal">
     <h1 id="end-title"></h1>
     <p id="end-desc"></p>
-    <button class="btn-start" id="btn-replay" onclick="cgShowAd('midgame', () => location.reload())"></button>
+    <button class="btn-start" id="btn-replay" onclick="location.reload()"></button>
   </div>
 </div>
 
@@ -482,6 +460,7 @@
 
 <main>
   <div class="map-container" id="map-container">
+    <div class="first-step-hint" id="first-step-hint"></div>
     <div class="map-legend">
       <div id="leg-land"></div>
       <div id="leg-ocean" style="color:#60a5fa;"></div>
@@ -504,8 +483,8 @@
       <div class="region-stat"><span id="rc-lbl-bel"></span><span id="rc-bel"></span></div>
       <div class="region-stat"><span id="rc-lbl-inc"></span><span id="rc-inc"></span></div>
       <div class="rc-actions">
-        <button class="btn-action btn-ad" id="rc-ad" onclick="buyRegionalAd()"></button>
-        <button class="btn-action btn-buyout" id="rc-buyout" onclick="buyoutRegion()"></button>
+        <button class="btn-action btn-ad" id="rc-ad" onclick="buyRegionalAd(event)"></button>
+        <button class="btn-action btn-buyout" id="rc-buyout" onclick="buyoutRegion(event)"></button>
       </div>
     </div>
     <button class="mobile-only" id="btn-mobile-menu" onclick="toggleMobileAside(true)">⚡ Controls</button>
@@ -533,133 +512,92 @@
       <div class="headline-box" id="headline-preview"></div>
       <div class="select-group"><label id="lbl-hl-trig"></label><select id="hl-trigger" onchange="updateHeadlinePreview()"></select></div>
       <div class="select-group"><label id="lbl-hl-proof"></label><select id="hl-proof" onchange="updateHeadlinePreview()"></select></div>
-      <button class="btn-publish" id="btn-publish-hl" onclick="publishHeadline()"></button>
+      <button class="btn-publish" id="btn-publish-hl" onclick="publishHeadline(event)"></button>
       <div id="hl-cooldown-text" style="font-size:0.76rem;text-align:center;color:var(--text-muted)"></div>
     </div>
     <div class="tab-content" id="tab-money">
       <div class="section-title" id="sec-money"></div>
-      <div class="upgrade-card ad-card">
-        <div class="upgrade-top">
-          <span class="upgrade-title" id="biz-ad-title">📺 Commercial Break</span>
-          <span class="upgrade-cost" style="color:var(--amber);">FREE / AD</span>
-        </div>
-        <div class="upgrade-desc" id="biz-ad-desc">Run a sponsor spot in your broadcast: choose +$350 or -20% Fact-Check.</div>
-        <button class="upgrade-btn btn-reward" id="btn-biz-ad" onclick="openCommercialBreak()">▶ Watch Ad</button>
-      </div>
       <div id="list-money"></div>
-    </div>
-    <div id="cg-banner-wrap" class="hidden">
-      <div id="cg-banner-container"></div>
     </div>
   </aside>
 </main>
 
 <script>
-// --- CRAZYGAMES SDK v3 ---
-let cgReady = false;
-let platformMuted = false;
+// --- JUICE & SFX ---
+function spawnFloatingText(text, x, y, color = "#f59e0b") {
+  const el = document.createElement("div");
+  el.className = "juice-float";
+  el.textContent = text;
+  el.style.left = `${x}px`;
+  el.style.top = `${y}px`;
+  el.style.color = color;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 920);
+}
+
+function getEventCoords(ev) {
+  if (ev && typeof ev.clientX === "number" && (ev.clientX !== 0 || ev.clientY !== 0)) {
+    return { x: ev.clientX, y: ev.clientY - 12 };
+  }
+  return { x: window.innerWidth * 0.5, y: window.innerHeight * 0.4 };
+}
+
+function triggerShake() {
+  document.body.classList.remove("shake-effect");
+  void document.body.offsetWidth;
+  document.body.classList.add("shake-effect");
+}
+
+const SFX = {
+  tone(freq, dur = 0.08, type = "triangle", vol = 0.07) {
+    if (!musicEnabled || document.hidden) return;
+    try {
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + dur + 0.02);
+    } catch (e) {}
+  },
+  click() { this.tone(520, 0.045, "sine", 0.045); },
+  buy() {
+    this.tone(620, 0.07, "triangle", 0.07);
+    setTimeout(() => this.tone(880, 0.1, "triangle", 0.07), 60);
+  },
+  bubble() {
+    this.tone(740, 0.06, "sine", 0.07);
+    setTimeout(() => this.tone(1120, 0.09, "sine", 0.06), 45);
+  },
+  headline() {
+    this.tone(440, 0.07, "square", 0.045);
+    setTimeout(() => this.tone(554, 0.07, "square", 0.045), 75);
+    setTimeout(() => this.tone(659, 0.12, "square", 0.05), 150);
+  },
+  monopoly() {
+    [523.3, 659.3, 784, 1046.5].forEach((f, i) => setTimeout(() => this.tone(f, 0.16, "triangle", 0.08), i * 70));
+  },
+  alert() { this.tone(210, 0.18, "sawtooth", 0.06); }
+};
 
 function resumeCurrentAudio() {
-  if (!musicEnabled || platformMuted || document.hidden || !state.running) return;
+  if (!musicEnabled || document.hidden || !state.running) return;
   if (state.audioMode === "morning") startMorningShowMusic();
   else if (state.audioMode === "debate") startDebateMusic();
   else startJazz();
 }
 
-function applyPlatformMute(isMuted) {
-  platformMuted = Boolean(isMuted);
-  if (platformMuted) stopAllMusic();
-  else resumeCurrentAudio();
-}
-
-async function initCrazySDK() {
-  try {
-    if (window.CrazyGames && window.CrazyGames.SDK) {
-      await window.CrazyGames.SDK.init();
-      cgReady = true;
-      cgCall("loadingStart");
-      detectAutoLanguage();
-      if (window.CrazyGames.SDK.game && window.CrazyGames.SDK.game.settings) {
-        applyPlatformMute(window.CrazyGames.SDK.game.settings.muteAudio);
-        if (typeof window.CrazyGames.SDK.game.addSettingsChangeListener === "function") {
-          window.CrazyGames.SDK.game.addSettingsChangeListener((newSettings) => {
-            if (newSettings && typeof newSettings.muteAudio === "boolean") {
-              applyPlatformMute(newSettings.muteAudio);
-            }
-          });
-        }
-      }
-      cgCall("loadingStop");
-      return;
-    }
-  } catch (e) { console.warn("CrazyGames SDK init skipped:", e); }
-  detectAutoLanguage();
-}
-
-function cgCall(method) {
-  if (!cgReady) return;
-  try { window.CrazyGames.SDK.game[method](); } catch (e) {}
-}
-
-function cgRequestBanner() {
-  if (!cgReady || !window.CrazyGames.SDK.banner) return;
-  const wrap = document.getElementById("cg-banner-wrap");
-  if (wrap) wrap.classList.remove("hidden");
-  try {
-    window.CrazyGames.SDK.banner.requestResponsiveBanner("cg-banner-container");
-  } catch (e) { console.warn("Banner skipped:", e); }
-}
-
-function cgClearBanners() {
-  if (!cgReady || !window.CrazyGames.SDK.banner) return;
-  try { window.CrazyGames.SDK.banner.clearAllBanners(); } catch (e) {}
-  const wrap = document.getElementById("cg-banner-wrap");
-  if (wrap) wrap.classList.add("hidden");
-}
-
 function detectAutoLanguage() {
   try {
-    let code = "";
-    if (cgReady && window.CrazyGames.SDK.user && window.CrazyGames.SDK.user.systemInfo) {
-      const info = window.CrazyGames.SDK.user.systemInfo;
-      code = (info.countryCode || "").toLowerCase();
-    }
     const navLang = (navigator.language || "en").slice(0, 2).toLowerCase();
-    if (navLang === "ru" || code === "ru") setLanguage("ru");
-    else if (navLang === "es" || code === "es") setLanguage("es");
+    if (navLang === "ru") setLanguage("ru");
+    else if (navLang === "es") setLanguage("es");
     else setLanguage("en");
   } catch (e) { setLanguage("en"); }
-}
-
-function cgShowAd(type = "midgame", onFinished = () => {}, onError = () => {}) {
-  if (!cgReady) { onFinished(); return; }
-  const wasPaused = state.paused;
-  const wasMusic = musicEnabled;
-  state.paused = true;
-  if (musicEnabled) stopAllMusic();
-  cgCall("gameplayStop");
-  try {
-    window.CrazyGames.SDK.ad.requestAd(type, {
-      adFinished: () => {
-        state.paused = wasPaused;
-        if (wasMusic) resumeCurrentAudio();
-        if (!state.paused && state.running) cgCall("gameplayStart");
-        onFinished();
-      },
-      adError: () => {
-        state.paused = wasPaused;
-        if (wasMusic) resumeCurrentAudio();
-        if (!state.paused && state.running) cgCall("gameplayStart");
-        if (type === "midgame") onFinished();
-        else onError();
-      }
-    });
-  } catch (e) {
-    state.paused = wasPaused;
-    if (wasMusic) resumeCurrentAudio();
-    if (type === "midgame") onFinished();
-    else onError();
-  }
 }
 
 document.addEventListener("visibilitychange", () => {
@@ -670,21 +608,13 @@ document.addEventListener("visibilitychange", () => {
 const I18N = {
   ru: {
     splashPlay: "▶ ИГРАТЬ", splashCustom: "⚙️ Настроить эфир",
+    firstStepHint: "👆 Нажми на регион и купи первый канал в правой панели!",
     mobileMenuBtn: "⚡ Управление", settingsTitle: "⚙️ Настройки",
-    setLang: "Язык", setMusic: "Музыка", setGenre: "Стиль (Джаз / Фонк)", setPause: "Пауза", setSpeed: "Скорость",
+    setLang: "Язык", setMusic: "Музыка и SFX", setGenre: "Стиль (Джаз / Фонк)", setPause: "Пауза", setSpeed: "Скорость",
     startSubtitle: "Симулятор Медиаимперии", startDesc: "Докажи всем свою правду. Борись с высоким Образованием, пробивай потолки каналов, уворачивайся от фактчекинга и дебатируй с учёными.",
     lblPlayer: "Твоё имя:", playerPlaceholder: "Введите имя (необязательно)", defaultPlayer: "Ведущий",
     lblMedia: "Название канала:", lblMyth: "Главный миф:", btnStart: "Запустить вещание",
     defaultMedia: "Правда 24",
-    adBadge: "📺 РЕКЛАМНАЯ ПАУЗА В ЭФИРЕ",
-    adDesc: "Спонсоры просят слот в прайм-тайм! Выбери награду за показ рекламного ролика:",
-    adMoneyTitle: "💰 +$350 от спонсора", adMoneySub: "Мгновенное пополнение бюджета канала",
-    adFcTitle: "🛡 -20% фактчекинга", adFcSub: "Отвлечь проверяющих громкой рекламой",
-    adSkip: "Пропустить рекламу",
-    bizAdTitle: "📺 Рекламная пауза", bizAdDesc: "Вставь спонсорский ролик в эфир: получи +$350 или сбей -20% фактчекинга.",
-    bizAdBtn: "▶ Запустить рекламу", bizAdCd: d => `Доступно через ${d} дн.`,
-    adTickerMoney: "📺 РЕКЛАМНАЯ ПАУЗА: Спонсоры перевели +$350!",
-    adTickerFc: "📺 РЕКЛАМНАЯ ПАУЗА: Фактчекинг сбит на -20%!",
     presets: [
       { label: "🌍 Земля плоская", myth: "Земля на самом деле плоская" },
       { label: "💪 В чём сила?", myth: "В чём сила?" },
@@ -781,21 +711,13 @@ const I18N = {
   },
   en: {
     splashPlay: "▶ PLAY", splashCustom: "⚙️ Customize Broadcast",
+    firstStepHint: "👆 Pick a region & buy your first channel on the right!",
     mobileMenuBtn: "⚡ Controls", settingsTitle: "⚙️ Settings",
-    setLang: "Language", setMusic: "Music", setGenre: "Genre (Jazz / Phonk)", setPause: "Pause", setSpeed: "Speed",
+    setLang: "Language", setMusic: "Music & SFX", setGenre: "Genre (Jazz / Phonk)", setPause: "Pause", setSpeed: "Speed",
     startSubtitle: "Media Empire Simulator", startDesc: "Prove your truth. Overcome high Education, break channel reach caps, dodge fact-checkers, and debate scientists live.",
     lblPlayer: "Your name:", playerPlaceholder: "Enter your name (optional)", defaultPlayer: "Host",
     lblMedia: "Network name:", lblMyth: "Core myth:", btnStart: "Start Broadcast",
     defaultMedia: "Truth 24",
-    adBadge: "📺 COMMERCIAL BREAK",
-    adDesc: "Sponsors want a prime-time slot! Pick your reward for airing a short commercial:",
-    adMoneyTitle: "💰 +$350 Sponsor Deal", adMoneySub: "Instant cash injection for your network",
-    adFcTitle: "🛡 -20% Fact-Check", adFcSub: "Distract investigators with prime-time ads",
-    adSkip: "Skip commercial",
-    bizAdTitle: "📺 Commercial Break", bizAdDesc: "Air a sponsor spot in your broadcast: get +$350 or -20% Fact-Check.",
-    bizAdBtn: "▶ Watch Ad", bizAdCd: d => `Available in ${d}d`,
-    adTickerMoney: "📺 COMMERCIAL BREAK: Sponsors wired +$350!",
-    adTickerFc: "📺 COMMERCIAL BREAK: Fact-checking dropped by -20%!",
     presets: [
       { label: "🌍 Flat Earth", myth: "The Earth is actually flat" },
       { label: "💪 What is true power?", myth: "What is true power?" },
@@ -892,21 +814,13 @@ const I18N = {
   },
   es: {
     splashPlay: "▶ JUGAR", splashCustom: "⚙️ Personalizar emisión",
+    firstStepHint: "👆 ¡Elige una región y compra tu primer canal a la derecha!",
     mobileMenuBtn: "⚡ Gestión", settingsTitle: "⚙️ Ajustes",
-    setLang: "Idioma", setMusic: "Música", setGenre: "Estilo (Jazz / Phonk)", setPause: "Pausa", setSpeed: "Velocidad",
+    setLang: "Idioma", setMusic: "Música y SFX", setGenre: "Estilo (Jazz / Phonk)", setPause: "Pausa", setSpeed: "Velocidad",
     startSubtitle: "Simulador de Imperio Mediático", startDesc: "Convence al mundo. Supera la Educación, rompe topes de alcance, esquiva la verificación y debate con científicos.",
     lblPlayer: "Tu nombre:", playerPlaceholder: "Introduce tu nombre (opcional)", defaultPlayer: "Presentador",
     lblMedia: "Cadena:", lblMyth: "Mito principal:", btnStart: "Iniciar emisión",
     defaultMedia: "Verdad 24",
-    adBadge: "📺 PAUSA PUBLICITARIA",
-    adDesc: "¡Los patrocinadores quieren un espacio! Elige tu recompensa por emitir un anuncio:",
-    adMoneyTitle: "💰 +$350 de patrocinio", adMoneySub: "Inyección inmediata para tu cadena",
-    adFcTitle: "🛡 -20% verificación", adFcSub: "Distrae a los verificadores con anuncios",
-    adSkip: "Saltar anuncio",
-    bizAdTitle: "📺 Pausa publicitaria", bizAdDesc: "Emite un anuncio en directo: elige +$350 o -20% verificación.",
-    bizAdBtn: "▶ Ver anuncio", bizAdCd: d => `Disponible en ${d}d`,
-    adTickerMoney: "📺 PAUSA PUBLICITARIA: ¡Los patrocinadores pagaron +$350!",
-    adTickerFc: "📺 PAUSA PUBLICITARIA: ¡Verificación reducida en -20%!",
     presets: [
       { label: "🌍 Tierra plana", myth: "La Tierra en realidad es plana" },
       { label: "💪 ¿Dónde está la fuerza?", myth: "¿Dónde está la fuerza?" },
@@ -1005,13 +919,12 @@ const I18N = {
 
 const state = {
   lang: "en", customMyth: false, presetIndex: 0, running: false, paused: false, speed: 1,
-  day: 1, daysSinceAction: 0, money: 150, hype: 45, virality: 10, oceanThreshold: 45,
+  day: 1, daysSinceAction: 0, firstActionDone: false, money: 150, hype: 45, virality: 10, oceanThreshold: 45,
   playerName: "Host", mediaName: "Truth 24", myth: "The Earth is actually flat",
   factCheck: 0, defenseFactor: 1.0, incomeMultiplier: 1.0, passiveIncome: 0,
   interviewBonus: 1.0, debateBonus: 0, inflation: 1.0,
   selectedRegionId: "eu", selectedCountryName: "", headlineCooldown: 0,
   lastHlTrigger: "", lastHlProof: "", nextEventDay: 36, lastEventType: "debate",
-  adBreakCooldown: 0, nextAdOfferDay: 28,
   audioMode: "jazz", musicGenre: "jazz",
   boughtGlobal: new Set(), prevStats: { money: 150, hype: 45, virality: 10, bel: 0, fc: 0 }
 };
@@ -1056,7 +969,14 @@ const globalUpgrades = [
 
 const t = () => I18N[state.lang] || I18N.en;
 const getRegionName = id => t().regNames[id] || id;
-const registerAction = () => { state.daysSinceAction = 0; };
+function registerAction() {
+  state.daysSinceAction = 0;
+  if (!state.firstActionDone) {
+    state.firstActionDone = true;
+    const hint = document.getElementById("first-step-hint");
+    if (hint) hint.classList.add("hidden");
+  }
+}
 const getHypeMult = () => Math.max(0.15, state.hype / 50);
 const getRegPrice = (base, r, lvl=0) => Math.round(base * r.costMult * state.inflation * (1 + lvl * 0.4));
 const getGlobPrice = base => Math.round(base * state.inflation);
@@ -1068,52 +988,17 @@ const getRegionCap = r => (r.bought || r.upgState.r_tv.level > 0) ? 100
   : r.upgState.r_bots.level > 0 ? 18 : 5;
 
 function openSetupModal() {
+  SFX.click();
   document.getElementById("splash-screen").classList.add("hidden");
   document.getElementById("start-modal").classList.remove("hidden");
 }
 function toggleMobileAside(open) {
+  SFX.click();
   document.getElementById("side-panel").classList.toggle("open", open);
 }
 function toggleSettingsModal(open) {
+  SFX.click();
   document.getElementById("settings-modal").classList.toggle("hidden", !open);
-}
-
-// --- COMMERCIAL BREAK (REWARDED AD) ---
-function openCommercialBreak() {
-  if (!state.running || state.adBreakCooldown > 0) return;
-  state.paused = true;
-  cgCall("gameplayStop");
-  document.getElementById("ad-break-modal").classList.remove("hidden");
-}
-
-function closeCommercialBreak() {
-  document.getElementById("ad-break-modal").classList.add("hidden");
-  state.paused = false;
-  if (state.running) cgCall("gameplayStart");
-  updateUI();
-}
-
-function watchCommercialReward(rewardType) {
-  document.getElementById("ad-break-modal").classList.add("hidden");
-  cgShowAd("rewarded", () => {
-    registerAction();
-    state.adBreakCooldown = 20;
-    state.nextAdOfferDay = state.day + 45 + Math.floor(Math.random() * 15);
-    if (rewardType === "money") {
-      state.money += 350;
-      setTicker(t().adTickerMoney);
-    } else {
-      state.factCheck = Math.max(0, state.factCheck - 20);
-      setTicker(t().adTickerFc);
-    }
-    state.paused = false;
-    if (state.running) cgCall("gameplayStart");
-    updateUI();
-  }, () => {
-    state.paused = false;
-    if (state.running) cgCall("gameplayStart");
-    updateUI();
-  });
 }
 
 function setLanguage(lang) {
@@ -1132,7 +1017,9 @@ function setLanguage(lang) {
 function applyStatic() {
   const d = t();
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+
   set("btn-splash-play", d.splashPlay); set("btn-splash-custom", d.splashCustom);
+  set("first-step-hint", d.firstStepHint);
   set("btn-mobile-menu", d.mobileMenuBtn); set("settings-title", d.settingsTitle);
   set("set-lbl-lang", d.setLang); set("set-lbl-music", d.setMusic); set("set-lbl-genre", d.setGenre);
   set("set-lbl-pause", d.setPause); set("set-lbl-speed", d.setSpeed);
@@ -1141,10 +1028,6 @@ function applyStatic() {
   document.getElementById("input-player").placeholder = d.playerPlaceholder;
   set("lbl-media", d.lblMedia); set("lbl-myth", d.lblMyth);
   set("btn-start-game", d.btnStart); set("btn-replay", d.replay);
-  set("ad-modal-badge", d.adBadge); set("ad-modal-desc", d.adDesc);
-  set("ad-opt-money-title", d.adMoneyTitle); set("ad-opt-money-sub", d.adMoneySub);
-  set("ad-opt-fc-title", d.adFcTitle); set("ad-opt-fc-sub", d.adFcSub); set("ad-opt-skip", d.adSkip);
-  set("biz-ad-title", d.bizAdTitle); set("biz-ad-desc", d.bizAdDesc);
   set("lbl-money", d.lblMoney); set("lbl-hype", d.lblHype); set("lbl-viral", d.lblViral);
   set("lbl-believers", d.lblBelievers); set("lbl-monopoly", d.lblMonopoly); set("lbl-fc", d.lblFc);
   set("ticker-badge", d.tickerBadge); set("leg-land", d.legLand); set("leg-ocean", d.legOcean);
@@ -1158,7 +1041,7 @@ function applyStatic() {
   const pc = document.getElementById("presets-container"); pc.innerHTML = "";
   d.presets.forEach((p, i) => {
     const b = document.createElement("button"); b.type = "button"; b.className = "preset-chip"; b.textContent = p.label;
-    b.onclick = () => { state.presetIndex = i; state.customMyth = false; document.getElementById("input-myth").value = p.myth; state.myth = p.myth; };
+    b.onclick = () => { SFX.click(); state.presetIndex = i; state.customMyth = false; document.getElementById("input-myth").value = p.myth; state.myth = p.myth; };
     pc.appendChild(b);
   });
 
@@ -1183,23 +1066,21 @@ function startGame() {
   document.getElementById("splash-screen").classList.add("hidden");
   document.getElementById("start-modal").classList.add("hidden");
 
-  try { ensureAudio(); if (musicEnabled && !platformMuted) startJazz(); } catch (e) {}
+  try { ensureAudio(); SFX.buy(); if (musicEnabled) startJazz(); } catch (e) {}
 
   initWorldMap();
   const vp = document.getElementById("map-viewport");
   if (vp && vp.scrollWidth > vp.clientWidth) {
     vp.scrollLeft = (vp.scrollWidth - vp.clientWidth) / 2;
   }
-  selectRegion("eu", "");
+  selectRegion("eu", "", true);
   renderGlobalUpgrades();
   updateHeadlinePreview();
   state.running = true;
-  cgCall("gameplayStart");
-  cgRequestBanner();
   gameLoop();
 }
 
-// --- MAP (REAL COUNTRIES + AUTOMATIC FALLBACK) ---
+// --- MAP (REAL COUNTRIES + FAST 2.5s FALLBACK) ---
 let mapProj = null;
 function classifyCountry(lon, lat) {
   if (lat < -58) return null;
@@ -1219,9 +1100,17 @@ function initWorldMap() {
       const pathGen = d3.geoPath().projection(mapProj);
       document.getElementById("map-graticule").innerHTML = `<path class="graticule-line" d="${pathGen(d3.geoGraticule10())}" />`;
 
+      let settled = false;
+      const fallbackTimer = setTimeout(() => {
+        if (!settled) { settled = true; renderFallbackMap(); }
+      }, 2500);
+
       fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json")
         .then(r => { if (!r.ok) throw new Error(); return r.json(); })
         .then(world => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(fallbackTimer);
           const geo = topojson.feature(world, world.objects.countries);
           const g = document.getElementById("map-countries"); g.innerHTML = "";
           geo.features.forEach(f => {
@@ -1242,7 +1131,9 @@ function initWorldMap() {
           renderRoutesAndMarkers(false);
           updateMapVisuals();
         })
-        .catch(() => renderFallbackMap());
+        .catch(() => {
+          if (!settled) { settled = true; clearTimeout(fallbackTimer); renderFallbackMap(); }
+        });
       return;
     }
   } catch (e) { console.warn("Map fallback:", e); }
@@ -1298,7 +1189,11 @@ function renderRoutesAndMarkers(useFallback) {
 }
 
 function renderMapLabels() { regions.forEach(r => { const el = document.getElementById(`label-${r.id}`); if (el) el.textContent = getRegionName(r.id); }); }
-function selectRegion(id, countryName="") { state.selectedRegionId = id; state.selectedCountryName = countryName; renderRegionalUpgrades(); updateRegionCard(); updateMapVisuals(); }
+function selectRegion(id, countryName="", silent=false) {
+  if (!silent) SFX.click();
+  state.selectedRegionId = id; state.selectedCountryName = countryName;
+  renderRegionalUpgrades(); updateRegionCard(); updateMapVisuals();
+}
 const getRegIncome = r => (r.bel / 100) * (r.pop / 280) * state.incomeMultiplier * getHypeMult() * 2.2;
 
 function updateRegionCard() {
@@ -1326,32 +1221,41 @@ function updateRegionCard() {
   boBtn.disabled = r.bought || !(r.bel >= 75 && state.money >= boCost);
 }
 
-function buyRegionalAd() {
+function buyRegionalAd(ev) {
   const d = t(), r = regions.find(x => x.id === state.selectedRegionId); if (!r) return;
+  const pos = getEventCoords(ev);
   if (r.bought) {
     if (r.sideFakeCd > 0) return;
     registerAction(); r.sideFakeCd = 15;
     const fake = d.sideFakes[Math.floor(Math.random() * d.sideFakes.length)];
     const cash = Math.round((85 + Math.random() * 65) * getHypeMult());
     state.money += cash; state.hype = Math.min(100, state.hype + 6); state.factCheck = Math.max(0, state.factCheck - 2);
+    SFX.bubble();
+    spawnFloatingText(`+$${cash} | +6% 🔥`, pos.x, pos.y, "#10b981");
     setTicker(`${getRegionName(r.id)}: «${fake}» (+$${cash})`); updateUI(); return;
   }
   const cost = getRegPrice(140, r); if (state.money < cost) return;
   registerAction(); state.money -= cost;
   r.bel = Math.min(Math.max(getRegionCap(r), r.bel + 3), r.bel + (r.bel === 0 ? 2.5 : 3.5));
   state.hype = Math.min(100, state.hype + 4);
+  SFX.buy();
+  spawnFloatingText(`+3% 📡`, pos.x, pos.y, "#38bdf8");
   setTicker(`${getRegionName(r.id)}: Ads (${r.bel.toFixed(1)}%)`); updateUI();
 }
 
-function buyoutRegion() {
+function buyoutRegion(ev) {
   const r = regions.find(x => x.id === state.selectedRegionId), cost = getRegPrice(r.buyoutBase, r);
   if (!r || r.bought || r.bel < 75 || state.money < cost) return;
+  const pos = getEventCoords(ev);
   registerAction(); state.money -= cost; r.bought = true; r.bel = 100; state.hype = Math.min(100, state.hype + 10);
-  cgCall("happytime");
+  SFX.monopoly();
+  triggerShake();
+  spawnFloatingText(`★ ${t().monopolyBadge}!`, pos.x, pos.y, "#c084fc");
   setTicker(`★ ${state.mediaName} — ${getRegionName(r.id)}`); updateUI();
 }
 
 function switchTab(name, btn) {
+  SFX.click();
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
   document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
   btn.classList.add("active"); document.getElementById(`tab-${name}`).classList.add("active");
@@ -1362,20 +1266,24 @@ function renderRegionalUpgrades() {
   document.getElementById("upg-reg-name").textContent = rName;
   document.getElementById("upg-reg-mult").textContent = (r.costMult * state.inflation).toFixed(2) + "x";
   const c = document.getElementById("list-regional"); c.innerHTML = "";
-  regTemplates.forEach(u => {
+  regTemplates.forEach((u, idx) => {
     const st = r.upgState[u.id], info = d.regUpgs[u.id], isMax = st.level >= MAX_LVL, price = getRegPrice(u.baseCost, r, st.level);
     const btnTxt = isMax ? d.maxBtn : st.cd > 0 ? d.cdBtn(st.cd) : d.buyForRegion(st.level + 1, rName);
-    c.innerHTML += `<div class="upgrade-card ${isMax?'bought':''}"><div class="upgrade-top"><span class="upgrade-title">${info.name}</span><span class="upgrade-lvl">${d.lvlLabel(st.level,MAX_LVL)}</span><span class="upgrade-cost">${isMax?d.maxCost:'$'+price}</span></div><div class="upgrade-desc">${info.desc}</div><button class="upgrade-btn" ${isMax||st.cd>0||state.money<price?'disabled':''} onclick="buyRegUpg('${u.id}')">${btnTxt}</button></div>`;
+    const pulse = (!state.firstActionDone && idx === 0 && state.money >= price) ? "pulse-cta" : "";
+    c.innerHTML += `<div class="upgrade-card ${isMax?'bought':''}"><div class="upgrade-top"><span class="upgrade-title">${info.name}</span><span class="upgrade-lvl">${d.lvlLabel(st.level,MAX_LVL)}</span><span class="upgrade-cost">${isMax?d.maxCost:'$'+price}</span></div><div class="upgrade-desc">${info.desc}</div><button class="upgrade-btn ${pulse}" ${isMax||st.cd>0||state.money<price?'disabled':''} onclick="buyRegUpg('${u.id}', event)">${btnTxt}</button></div>`;
   });
 }
 
-function buyRegUpg(id) {
+function buyRegUpg(id, ev) {
   const d = t(), r = regions.find(x => x.id === state.selectedRegionId), u = regTemplates.find(x => x.id === id);
   const st = r.upgState[id], price = getRegPrice(u.baseCost, r, st.level);
   if (st.level >= MAX_LVL || st.cd > 0 || state.money < price) return;
+  const pos = getEventCoords(ev);
   registerAction(); state.money -= price; st.level++; st.cd = u.cdDays;
   state.virality += u.viralBonus; state.hype = Math.min(100, state.hype + u.hypeBonus); state.inflation += 0.02;
   if (r.bel < 1) r.bel = 1.5;
+  SFX.buy();
+  spawnFloatingText(`+${u.viralBonus} 📡 | +${u.hypeBonus}% 🔥`, pos.x, pos.y, "#f59e0b");
   setTicker(`${getRegionName(r.id)}: ${d.regUpgs[id].name} (${d.lvlLabel(st.level, MAX_LVL)})`);
   renderRegionalUpgrades(); renderGlobalUpgrades(); updateUI();
 }
@@ -1385,15 +1293,18 @@ function renderGlobalUpgrades() {
   cg.innerHTML = ""; cm.innerHTML = "";
   globalUpgrades.forEach(u => {
     const bought = state.boughtGlobal.has(u.id), info = d.globUpgs[u.id], price = getGlobPrice(u.baseCost);
-    const html = `<div class="upgrade-card ${bought?'bought':''}"><div class="upgrade-top"><span class="upgrade-title">${info.name}</span><span class="upgrade-cost">${bought?d.boughtText:'$'+price}</span></div><div class="upgrade-desc">${info.desc}</div><button class="upgrade-btn" ${bought||state.money<price?'disabled':''} onclick="buyGlobUpg('${u.id}')">${bought?d.activeBtn:d.buyBtn}</button></div>`;
+    const html = `<div class="upgrade-card ${bought?'bought':''}"><div class="upgrade-top"><span class="upgrade-title">${info.name}</span><span class="upgrade-cost">${bought?d.boughtText:'$'+price}</span></div><div class="upgrade-desc">${info.desc}</div><button class="upgrade-btn" ${bought||state.money<price?'disabled':''} onclick="buyGlobUpg('${u.id}', event)">${bought?d.activeBtn:d.buyBtn}</button></div>`;
     (u.cat === "money" ? cm : cg).innerHTML += html;
   });
 }
 
-function buyGlobUpg(id) {
+function buyGlobUpg(id, ev) {
   const u = globalUpgrades.find(x => x.id === id), price = getGlobPrice(u.baseCost);
   if (!u || state.boughtGlobal.has(id) || state.money < price) return;
+  const pos = getEventCoords(ev);
   registerAction(); state.money -= price; state.boughtGlobal.add(id); state.inflation += 0.04; u.effect();
+  SFX.buy();
+  spawnFloatingText(`✓ ${t().globUpgs[id].name}`, pos.x, pos.y, "#10b981");
   setTicker(t().globUpgs[id].name); renderGlobalUpgrades(); renderRegionalUpgrades(); updateUI();
 }
 
@@ -1402,8 +1313,9 @@ function updateHeadlinePreview() {
   if (a && b) document.getElementById("headline-preview").textContent = `${a} ${state.myth} ${b}`;
 }
 
-function publishHeadline() {
+function publishHeadline(ev) {
   if (state.headlineCooldown > 0) return;
+  const pos = getEventCoords(ev);
   registerAction();
   const trigSel = document.getElementById("hl-trigger");
   const a = trigSel.value, b = document.getElementById("hl-proof").value;
@@ -1432,6 +1344,8 @@ function publishHeadline() {
     }
   });
   state.factCheck = Math.max(0, Math.min(100, state.factCheck + fcDelta));
+  SFX.headline();
+  spawnFloatingText(`+$${cash} | +${hg}% 🔥`, pos.x, pos.y, "#f59e0b");
   setTicker(`${document.getElementById("headline-preview").textContent} (+${hg}% | +$${cash})`);
   updateUI();
 }
@@ -1472,16 +1386,22 @@ function openScientistDebate() {
 
 function resolveDebate(type, chance, cost=0) {
   animateSpeaker("player"); playSimlish("player");
-  document.getElementById("debate-modal").classList.add("hidden"); state.paused = false; if (musicEnabled && !platformMuted) startJazz();
+  document.getElementById("debate-modal").classList.add("hidden"); state.paused = false; if (musicEnabled) startJazz();
   if (type === "decline") {
+    SFX.alert();
     state.hype = Math.max(5, state.hype - 18); state.factCheck = Math.min(100, state.factCheck + 5 * state.defenseFactor);
     regions.forEach(r => { if (r.bel > 0 && !r.bought) r.bel = Math.max(0, r.bel - 2); });
   } else {
     registerAction(); state.money -= cost;
     if (Math.random() * 100 < chance) {
+      SFX.buy();
+      const gain = type==="aggro"?130:type==="safe"?50:0;
       state.hype = Math.min(100, state.hype + (type==="aggro"?20:type==="safe"?13:16));
-      state.money += (type==="aggro"?130:type==="safe"?50:0);
+      state.money += gain;
+      spawnFloatingText(`WIN! +$${gain}`, window.innerWidth * 0.5, window.innerHeight * 0.35, "#10b981");
     } else {
+      SFX.alert();
+      triggerShake();
       state.hype = Math.max(5, state.hype - (type==="aggro"?22:14));
       state.factCheck = Math.min(100, state.factCheck + (type==="aggro"?8:5) * state.defenseFactor);
       regions.forEach(r => { if (r.bel > 0 && !r.bought) r.bel = Math.max(0, r.bel - (type==="aggro"?2.2:1)); });
@@ -1525,7 +1445,7 @@ function openMorningInterview() {
 
 function nextQ() {
   if (ses.step >= 3) {
-    document.getElementById("debate-modal").classList.add("hidden"); state.paused = false; registerAction(); if (musicEnabled && !platformMuted) startJazz();
+    document.getElementById("debate-modal").classList.add("hidden"); state.paused = false; registerAction(); if (musicEnabled) startJazz();
     state.hype = Math.max(5, Math.min(100, state.hype + ses.hd)); state.money += ses.md;
     state.factCheck = Math.min(100, state.factCheck + ses.fd * state.defenseFactor);
     regions.forEach(r => { if (r.bel > 0 && !r.bought) r.bel = Math.max(0, Math.min(100, r.bel + ses.bd)); });
@@ -1542,9 +1462,9 @@ function nextQ() {
     const b = document.createElement("button"); b.className = "debate-btn"; b.innerHTML = `<span class="debate-btn-title">«${a.t}»</span>`;
     b.onclick = () => {
       animateSpeaker("player"); playSimlish("player");
-      if (a.k==="ok") { ses.hd += Math.round(8*state.interviewBonus); ses.md += Math.round(60*state.interviewBonus); ses.bd += 1; ses.ok++; }
-      else if (a.k==="mid") { ses.hd += 1; ses.md += 15; }
-      else { ses.hd -= 12; ses.bd -= 1.8; ses.fd += 5; }
+      if (a.k==="ok") { SFX.buy(); ses.hd += Math.round(8*state.interviewBonus); ses.md += Math.round(60*state.interviewBonus); ses.bd += 1; ses.ok++; }
+      else if (a.k==="mid") { SFX.click(); ses.hd += 1; ses.md += 15; }
+      else { SFX.alert(); ses.hd -= 12; ses.bd -= 1.8; ses.fd += 5; }
       ses.step++; setTimeout(nextQ, 320);
     };
     opts.appendChild(b);
@@ -1565,7 +1485,6 @@ function tick() {
   state.prevStats = { money:state.money, hype:state.hype, virality:state.virality, bel:getGlobalBel(), fc:state.factCheck };
   state.day++; state.daysSinceAction++;
   if (state.headlineCooldown > 0) state.headlineCooldown--;
-  if (state.adBreakCooldown > 0) state.adBreakCooldown--;
   regions.forEach(r => { if (r.sideFakeCd > 0) r.sideFakeCd--; Object.values(r.upgState).forEach(s => { if (s.cd > 0) s.cd--; }); });
   state.hype = Math.max(8, state.hype - (state.daysSinceAction > 10 ? 0.55 : 0.24));
   if (state.daysSinceAction > 16 && state.virality > 5) state.virality = Math.max(5, +(state.virality - 0.25).toFixed(2));
@@ -1600,9 +1519,6 @@ function tick() {
   if (state.day >= state.nextEventDay && gb > 0.8) {
     state.nextEventDay = state.day + 38 + Math.floor(Math.random()*18);
     triggerStudioEvent();
-  } else if (state.day >= state.nextAdOfferDay && state.adBreakCooldown === 0 && (state.money < 200 || state.factCheck >= 35)) {
-    state.nextAdOfferDay = state.day + 45 + Math.floor(Math.random()*15);
-    openCommercialBreak();
   }
 
   if (Math.random() < 0.05) spawnBubble();
@@ -1617,7 +1533,13 @@ function spawnBubble() {
   const b = document.createElement("div"); b.className = "viral-bubble";
   const rew = Math.round((20 + Math.random()*25) * getHypeMult());
   b.textContent = `+$${rew}`; b.style.left = (22+Math.random()*60)+"%"; b.style.top = (18+Math.random()*55)+"%";
-  b.onclick = () => { registerAction(); state.money += rew; state.hype = Math.min(100, state.hype+2); b.remove(); updateUI(); };
+  b.onclick = (ev) => {
+    const pos = getEventCoords(ev);
+    registerAction(); state.money += rew; state.hype = Math.min(100, state.hype+2);
+    SFX.bubble();
+    spawnFloatingText(`+$${rew}`, pos.x, pos.y, "#10b981");
+    b.remove(); updateUI();
+  };
   document.getElementById("map-container").appendChild(b);
   setTimeout(()=>{ if (b.parentNode) b.remove(); }, 5000);
 }
@@ -1662,11 +1584,6 @@ function updateUI() {
   updateMapVisuals();
   const hb = document.getElementById("btn-publish-hl"), hc = document.getElementById("hl-cooldown-text");
   hb.disabled = state.headlineCooldown > 0; hc.textContent = state.headlineCooldown > 0 ? d.hlCd(state.headlineCooldown) : d.hlReady;
-  const bizAdBtn = document.getElementById("btn-biz-ad");
-  if (bizAdBtn) {
-    bizAdBtn.disabled = state.adBreakCooldown > 0;
-    bizAdBtn.textContent = state.adBreakCooldown > 0 ? d.bizAdCd(state.adBreakCooldown) : d.bizAdBtn;
-  }
   renderRegionalUpgrades(); renderGlobalUpgrades(); updateRegionCard();
 }
 
@@ -1688,18 +1605,12 @@ function syncControlButtons() {
     b.textContent = state.musicGenre === "phonk" ? "🔥" : "🎷"; b.classList.toggle("active", state.musicGenre === "phonk");
   });
 }
-function togglePause() {
-  state.paused = !state.paused;
-  syncControlButtons();
-  cgCall(state.paused ? "gameplayStop" : "gameplayStart");
-}
-function toggleSpeed() { state.speed = state.speed===1?2:1; syncControlButtons(); gameLoop(); }
+function togglePause() { SFX.click(); state.paused = !state.paused; syncControlButtons(); }
+function toggleSpeed() { SFX.click(); state.speed = state.speed===1?2:1; syncControlButtons(); gameLoop(); }
 function endGame(win, desc) {
   state.running = false;
   stopAllMusic();
-  cgCall("gameplayStop");
-  cgClearBanners();
-  if (win) cgCall("happytime");
+  if (win) SFX.monopoly(); else SFX.alert();
   document.getElementById("end-title").textContent = win?t().winTitle:t().loseTitle;
   document.getElementById("end-desc").textContent = desc;
   document.getElementById("end-modal").classList.remove("hidden");
@@ -1757,9 +1668,9 @@ function playCowbell(freq, time) {
 }
 
 function startPhonk() {
-  state.audioMode = "phonk"; if (!musicEnabled || platformMuted || document.hidden) return; ensureAudio(); stopAllMusic();
+  state.audioMode = "phonk"; if (!musicEnabled || document.hidden) return; ensureAudio(); stopAllMusic();
   const playStep = () => {
-    if (!musicEnabled || platformMuted || document.hidden || !audioCtx) return;
+    if (!musicEnabled || document.hidden || !audioCtx) return;
     const now = audioCtx.currentTime, step = musicStep % 16;
     if (phonkBass[step]) play808Kick(phonkBass[step], now);
     if (phonkCowbell[step]) playCowbell(phonkCowbell[step], now);
@@ -1772,9 +1683,9 @@ function startPhonk() {
 }
 
 function startTrack(mode, chords, ms, bassType) {
-  state.audioMode = mode; if (!musicEnabled || platformMuted || document.hidden) return; ensureAudio(); stopAllMusic();
+  state.audioMode = mode; if (!musicEnabled || document.hidden) return; ensureAudio(); stopAllMusic();
   const playBeat = () => {
-    if (!musicEnabled || platformMuted || document.hidden || !audioCtx) return;
+    if (!musicEnabled || document.hidden || !audioCtx) return;
     const now = audioCtx.currentTime, c = chords[Math.floor(musicStep/4) % chords.length], bt = musicStep % 4;
     playTone(c.b[bt], bassType, now, ms/1200, 0.075, 650);
     if (bt === 0 || (mode==="morning" && bt===2)) c.k.forEach((f,i) => playTone(f, mode==="morning"?"sine":"triangle", now + i*0.025, ms/500, 0.022, 1400));
@@ -1794,11 +1705,11 @@ const startDebateMusic = () => startTrack("debate", dCh, 500, "sawtooth");
 function toggleGenre() {
   state.musicGenre = state.musicGenre === "jazz" ? "phonk" : "jazz";
   syncControlButtons();
-  if (musicEnabled && !platformMuted && (state.audioMode === "jazz" || state.audioMode === "phonk")) startJazz();
+  if (musicEnabled && (state.audioMode === "jazz" || state.audioMode === "phonk")) startJazz();
 }
 
 function playSimlish(who="host") {
-  if (!musicEnabled || platformMuted || document.hidden) return; ensureAudio();
+  if (!musicEnabled || document.hidden) return; ensureAudio();
   const now = audioCtx.currentTime, bp = who==="host"?210:155, vw = [450,700,1100,1500,1900];
   for (let i=0; i<5; i++) {
     const s = now + i*0.11, o = audioCtx.createOscillator(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
@@ -1812,13 +1723,13 @@ function playSimlish(who="host") {
 function toggleMusic() {
   musicEnabled = !musicEnabled;
   syncControlButtons();
-  if (musicEnabled && !platformMuted) resumeCurrentAudio();
+  if (musicEnabled) resumeCurrentAudio();
   else stopAllMusic();
 }
 
 document.getElementById("input-myth").addEventListener("input", () => { state.customMyth = true; });
+detectAutoLanguage();
 applyStatic();
-initCrazySDK();
 </script>
 </body>
 </html>
